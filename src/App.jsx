@@ -1,0 +1,92 @@
+import { useState, useEffect, useRef } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import Lenis from "lenis";
+
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import ProductModal from "./components/ProductModal";
+import CartDrawer from "./components/CartDrawer";
+import AuthModal from "./components/AuthModal";
+
+import HomePage from "./pages/HomePage";
+import MenuPage from "./pages/MenuPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import StoresPage from "./pages/StoresPage";
+import RewardsPage from "./pages/RewardsPage";
+import BlogPage from "./pages/BlogPage";
+import BlogDetailPage from "./pages/BlogDetailPage";
+import AccountPage from "./pages/AccountPage";
+import CheckoutPage from "./pages/CheckoutPage";
+
+export default function App() {
+  const [selectedProductModal, setSelectedProductModal] = useState(null);
+  const { pathname } = useLocation();
+  const lenisRef = useRef(null);
+
+  // Tự động cuộn lên đầu trang mỗi khi chuyển trang
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.5
+    });
+
+    lenisRef.current = lenis;
+
+    let rafId;
+    function raf(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Tự động đưa về đầu trang khi chuyển route
+  useEffect(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname]);
+
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <Header />
+
+      <main style={{ flex: 1 }}>
+        <Routes>
+          <Route path="/" element={<HomePage onQuickAdd={setSelectedProductModal} />} />
+          <Route path="/menu" element={<MenuPage onQuickAdd={setSelectedProductModal} />} />
+          <Route path="/product/:id" element={<ProductDetailPage onQuickAdd={setSelectedProductModal} />} />
+          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/rewards" element={<RewardsPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:id" element={<BlogDetailPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+        </Routes>
+      </main>
+
+      <Footer />
+
+      {/* Các Popup & Ngăn kéo dùng chung toàn trang */}
+      {selectedProductModal && (
+        <ProductModal
+          product={selectedProductModal}
+          onClose={() => setSelectedProductModal(null)}
+        />
+      )}
+      <CartDrawer />
+      <AuthModal />
+    </div>
+  );
+}

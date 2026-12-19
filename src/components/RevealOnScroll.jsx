@@ -4,12 +4,18 @@ export default function RevealOnScroll({
   children,
   delay = 0,
   className = "",
-  style = {}
+  style = {},
+  forceVisible = false
 }) {
   const ref = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(forceVisible);
 
   useEffect(() => {
+    if (forceVisible) {
+      setIsVisible(true);
+      return;
+    }
+
     const el = ref.current;
     if (!el) return;
 
@@ -28,14 +34,16 @@ export default function RevealOnScroll({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [forceVisible]);
+
+  const active = isVisible || forceVisible;
 
   return (
     <div
       ref={ref}
-      className={`reveal-item ${isVisible ? "is-visible" : ""} ${className}`.trim()}
+      className={`reveal-item ${active ? "is-visible" : ""} ${className}`.trim()}
       style={{
-        transitionDelay: `${delay}ms`,
+        transitionDelay: active && !forceVisible ? `${delay}ms` : "0ms",
         ...style
       }}
     >

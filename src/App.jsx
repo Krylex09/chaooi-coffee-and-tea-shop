@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Lenis from "lenis";
 
 import Header from "./components/Header";
@@ -21,10 +21,14 @@ import CheckoutPage from "./pages/CheckoutPage";
 export default function App() {
   const [selectedProductModal, setSelectedProductModal] = useState(null);
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const lenisRef = useRef(null);
 
-  // Tự động cuộn lên đầu trang mỗi khi chuyển trang
   useEffect(() => {
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const lenis = new Lenis({
       duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -34,6 +38,7 @@ export default function App() {
     });
 
     lenisRef.current = lenis;
+    window.__chaooiLenis = lenis;
 
     let rafId;
     function raf(time) {
@@ -46,34 +51,48 @@ export default function App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
+      if (window.__chaooiLenis === lenis) {
+        delete window.__chaooiLenis;
+      }
     };
   }, []);
 
-  // Tự động đưa về đầu trang khi chuyển route
+  // Chỉ tự động đưa về đầu trang khi chuyển sang trang mới, không ép về 0 khi bấm Quay lại (POP)
   useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
+    if (navigationType === "POP" && pathname === "/menu") {
+      return;
     }
-  }, [pathname]);
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true, force: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, navigationType]);
+
+  const shouldAnimateRoute = !(navigationType === "POP" && pathname === "/menu");
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header />
 
       <main style={{ flex: 1 }}>
-        <Routes>
-          <Route path="/" element={<HomePage onQuickAdd={setSelectedProductModal} />} />
-          <Route path="/menu" element={<MenuPage onQuickAdd={setSelectedProductModal} />} />
-          <Route path="/product/:id" element={<ProductDetailPage onQuickAdd={setSelectedProductModal} />} />
-          <Route path="/stores" element={<StoresPage />} />
-          <Route path="/rewards" element={<RewardsPage />} />
-          <Route path="/blog" element={<BlogPage />} />
-          <Route path="/blog/:id" element={<BlogDetailPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-        </Routes>
+        <div
+          key={pathname}
+          className={shouldAnimateRoute ? "page-transition-enter" : undefined}
+        >
+          <Routes>
+            <Route path="/" element={<HomePage onQuickAdd={setSelectedProductModal} />} />
+            <Route path="/menu" element={<MenuPage onQuickAdd={setSelectedProductModal} />} />
+            <Route path="/product/:id" element={<ProductDetailPage onQuickAdd={setSelectedProductModal} />} />
+            <Route path="/stores" element={<StoresPage />} />
+            <Route path="/rewards" element={<RewardsPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:id" element={<BlogDetailPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+          </Routes>
+        </div>
       </main>
 
       <Footer />

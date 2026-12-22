@@ -7,7 +7,7 @@ import RevealOnScroll from "../components/RevealOnScroll";
 export default function RewardsPage() {
   const { currentUser, setIsAuthModalOpen, redeemReward } = useAuth();
   const [feedback, setFeedback] = useState(null);
-  const [openFaq, setOpenFaq] = useState(0);
+  const [openFaq, setOpenFaq] = useState(null);
 
   const faqItems = [
     {
@@ -192,7 +192,7 @@ export default function RewardsPage() {
                     className="rewards-faq-trigger"
                     type="button"
                     aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
                   >
                     <span>{item.question}</span>
                     <ChevronDown size={20} aria-hidden="true" />

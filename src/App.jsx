@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigationType, useNavigate } from "react-router-dom";
 import Lenis from "lenis";
+import LatteCravingWidget from "./components/LatteCravingWidget";
+import { products } from "./data/products";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -17,10 +19,12 @@ import BlogPage from "./pages/BlogPage";
 import BlogDetailPage from "./pages/BlogDetailPage";
 import AccountPage from "./pages/AccountPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   const [selectedProductModal, setSelectedProductModal] = useState(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const navigationType = useNavigationType();
   const lenisRef = useRef(null);
 
@@ -34,7 +38,7 @@ export default function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.9,
-      touchMultiplier: 1.5
+      touchMultiplier: 1.5,
     });
 
     lenisRef.current = lenis;
@@ -57,7 +61,6 @@ export default function App() {
     };
   }, []);
 
-  // Chỉ tự động đưa về đầu trang khi chuyển sang trang mới, không ép về 0 khi bấm Quay lại (POP)
   useEffect(() => {
     if (navigationType === "POP" && pathname === "/menu") {
       return;
@@ -71,6 +74,7 @@ export default function App() {
   }, [pathname, navigationType]);
 
   const shouldAnimateRoute = !(navigationType === "POP" && pathname === "/menu");
+  const hideWidgetOnRoutes = pathname === "/checkout";
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -91,11 +95,25 @@ export default function App() {
             <Route path="/blog/:id" element={<BlogDetailPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="*" element={<NotFoundPage onGoHome={() => navigate("/")} />} />
           </Routes>
         </div>
       </main>
 
       <Footer />
+
+      {/* AI Mascot góc web + Vòng quay chọn món */}
+      {!hideWidgetOnRoutes && (
+        <LatteCravingWidget
+          items={products}
+          onSelectProduct={(item) => setSelectedProductModal(item)}
+          onModalToggle={(open) => {
+            if (!lenisRef.current) return;
+            if (open) lenisRef.current.stop();
+            else lenisRef.current.start();
+          }}
+        />
+      )}
 
       {/* Các Popup & Ngăn kéo dùng chung toàn trang */}
       {selectedProductModal && (

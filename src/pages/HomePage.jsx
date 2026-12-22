@@ -1,12 +1,27 @@
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Sparkles, MapPin, Coffee, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, Coffee, Star } from "lucide-react";
 import { products } from "../data/products";
 import { blogs } from "../data/blogs";
 import ProductCard from "../components/ProductCard";
 import RevealOnScroll from "../components/RevealOnScroll";
 
-const HERO_AUTOPLAY_MS = 5000;
+const HERO_SPLASH_IMAGE = "/images/products/home.png";
+const HERO_BEAN_IMAGE = "/images/homepages/bean.png";
+
+const COFFEE_BEANS = [
+  { id: "b1", top: "14%", left: "34%", size: 28, rot: -28, depth: 18, delay: "0s" },
+  { id: "b2", top: "22%", left: "69%", size: 34, rot: 34, depth: -22, delay: "0.6s" },
+  { id: "b3", top: "44%", left: "38%", size: 24, rot: 65, depth: 28, delay: "1.1s" },
+  { id: "b4", top: "53%", left: "66%", size: 30, rot: -15, depth: -16, delay: "0.3s" },
+  { id: "b5", top: "70%", left: "43%", size: 26, rot: 110, depth: 24, delay: "1.5s" },
+  { id: "b6", top: "76%", left: "73%", size: 28, rot: -52, depth: -26, delay: "0.9s" },
+  { id: "b7", top: "30%", left: "85%", size: 24, rot: 18, depth: 14, delay: "1.8s" },
+  { id: "b8", top: "62%", left: "88%", size: 26, rot: -74, depth: -20, delay: "1.3s" },
+  // Hạt phụ chỉ bật trên điện thoại để đỡ trống bên trái
+  { id: "m-left-1", top: "43%", left: "6%", size: 24, rot: -32, depth: 14, delay: "0.4s", mobileOnly: true },
+  { id: "m-left-2", top: "61%", left: "11%", size: 20, rot: 48, depth: -14, delay: "1.2s", mobileOnly: true },
+];
 
 const customerReviews = [
   { quote: "Hojicha kem muối béo mặn vừa vặn, quán lại mở nhạc êm, ngồi chill cuối tuần hết ý.", author: "Minh Anh" },
@@ -31,173 +46,203 @@ function toHorizontalBlogImage(blog) {
   return base.replace(/\s*\(2\)(\.[^.]+)$/, "(1)$1");
 }
 
-function toVerticalBlogImage(blog) {
-  const explicitVertical = blog.heroImage || blog.verticalImage;
-  if (explicitVertical) return explicitVertical;
+function ScallopOrderBadge({ featuredProduct, onQuickAdd }) {
+  const badgePath =
+    "M70 4 L81 15 L97 9 L103 25 L120 25 L120 42 L135 50 L129 66 L139 79 L126 90 L130 107 L114 112 L111 129 L95 127 L86 140 L70 132 L54 140 L45 127 L29 129 L26 112 L10 107 L14 90 L1 79 L11 66 L5 50 L20 42 L20 25 L37 25 L43 9 L59 15 Z";
 
-  const base = blog.image || "";
-  if (!base) return "";
-  if (/\s*\(1\)(\.[^.]+)$/.test(base)) {
-    return base.replace(/\s*\(1\)(\.[^.]+)$/, "(2)$1");
+  if (featuredProduct && onQuickAdd) {
+    return (
+      <button
+        type="button"
+        className="hero-order-badge"
+        aria-label={`Đặt ngay ${featuredProduct.name}`}
+        onClick={() => onQuickAdd(featuredProduct)}
+      >
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <path d={badgePath} fill="var(--accent)" />
+        </svg>
+        <span>
+          Order
+          <br />
+          now
+        </span>
+      </button>
+    );
   }
-  return base.replace(/(\.[^.]+)$/, "(2)$1");
+
+  return (
+    <Link to="/menu" className="hero-order-badge" aria-label="Đặt món ngay">
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        <path d={badgePath} fill="var(--accent)" />
+      </svg>
+      <span>
+        Order
+        <br />
+        now
+      </span>
+    </Link>
+  );
 }
 
 export default function HomePage({ onQuickAdd }) {
-  // Lấy 4 món Best Seller nổi bật nhất cho Trang chủ
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 4);
+  const featuredProduct =
+    products.find((p) => p.id === "cf-06") || bestSellers[0] || products[0];
 
-  // Hero trang chủ chỉ dùng ảnh dọc (2), đồng bộ 1-1 với danh sách blogs
-  const heroSlides = useMemo(() => {
-    const sortedBlogs = [...blogs].sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date));
-    return sortedBlogs
-      .map((blog) => ({
-        id: blog.id,
-        title: blog.title,
-        src: encodeURI(toVerticalBlogImage(blog))
-      }))
-      .filter((slide) => Boolean(slide.src));
-  }, []);
-
-  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
-  const [isHeroPaused, setIsHeroPaused] = useState(false);
-  const [manualTick, setManualTick] = useState(0);
-
-  const safeIndex = heroSlides.length > 0 ? activeHeroSlide % heroSlides.length : 0;
-  const currentSlide = heroSlides[safeIndex];
+  const heroRef = useRef(null);
 
   useEffect(() => {
-    if (heroSlides.length <= 1 || isHeroPaused) return;
+    const el = heroRef.current;
+    if (!el) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
-    const timerId = window.setInterval(() => {
-      setActiveHeroSlide((current) => (current + 1) % heroSlides.length);
-    }, HERO_AUTOPLAY_MS);
+    let rafId = 0;
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        el.style.setProperty("--px", (nx * 2).toFixed(3));
+        el.style.setProperty("--py", (ny * 2).toFixed(3));
+      });
+    };
 
-    return () => window.clearInterval(timerId);
-  }, [heroSlides.length, isHeroPaused, manualTick]);
+    const onLeave = () => {
+      cancelAnimationFrame(rafId);
+      el.style.setProperty("--px", "0");
+      el.style.setProperty("--py", "0");
+    };
 
-  const changeHeroSlide = (direction) => {
-    if (heroSlides.length === 0) return;
-    setActiveHeroSlide((current) => (current + direction + heroSlides.length) % heroSlides.length);
-    setManualTick((tick) => tick + 1);
-  };
+    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(rafId);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
 
-  const selectHeroSlide = (index) => {
-    setActiveHeroSlide(index);
-    setManualTick((tick) => tick + 1);
-  };
+  const latestBlogs = useMemo(
+    () => [...blogs].sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date)).slice(0, 3),
+    []
+  );
 
   return (
     <div>
-      {/* 1. Hero Section chuẩn Beanro */}
-      <section className="container home-hero-section">
-        <RevealOnScroll>
-          <div className="home-hero">
-            <div className="home-hero-copy">
-              <span className="home-hero-kicker">
-                <Sparkles size={15} /> Nhâm nhi mỗi ngày cùng chao oi.
-              </span>
+      {/* 1. Hero Splash tràn full màn hình */}
+      <section className="home-hero-section is-full-bleed">
+        <div className="hero-splash" ref={heroRef}>
+          {/* Dải dây uốn lượn + chấm bi mờ kiểu poster */}
+          <svg
+            className="hero-splash-ribbon"
+            viewBox="0 0 1440 760"
+            fill="none"
+            aria-hidden="true"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <pattern
+                id="chaooi-hero-dots"
+                width="26"
+                height="26"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="3" cy="3" r="1.25" fill="rgba(120, 47, 19, 0.14)" />
+              </pattern>
+            </defs>
+            <rect width="1440" height="760" fill="url(#chaooi-hero-dots)" opacity="0.55" />
+            <path
+              d="M-60 665 C 210 535, 360 725, 610 570 C 865 415, 1080 650, 1500 320"
+              stroke="rgba(166, 75, 39, 0.28)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M-40 165 C 240 280, 430 70, 740 165 C 1020 250, 1210 110, 1510 195"
+              stroke="rgba(120, 47, 19, 0.14)"
+              strokeWidth="1.6"
+              strokeDasharray="6 10"
+              strokeLinecap="round"
+            />
+          </svg>
 
-              <h1>Chút cà phê đậm đà <span>&amp; trà thanh mát cho ngày thêm chill</span></h1>
-
-              <p>
-                Từ ly Cà Phê Muối béo bùi, Matcha đánh chổi thủ công đến những chiếc bánh Croissant nướng mới mỗi sáng — sẵn sàng phục vụ tại quán hoặc giao tận tay bạn.
-              </p>
-
-              <div className="home-hero-actions">
-                <Link to="/menu" className="btn-primary">
-                  Khám phá Thực đơn <ArrowRight size={17} />
-                </Link>
-                <Link to="/rewards" className="btn-outline">
-                  Tích điểm đổi quà
-                </Link>
-              </div>
+          {/* Lớp chữ nền 2 tầng kiểu poster */}
+          <div className="hero-splash-backdrop" aria-hidden="true">
+            <div className="hero-splash-top-row">
+              <span className="hero-splash-kicker">A Bold Little</span>
+              <span className="hero-splash-brand">chao oi. Coffee</span>
             </div>
+            <div className="hero-splash-wordmark">
+              <span className="hero-splash-sub">Wonderland</span>
+            </div>
+          </div>
 
-            {currentSlide && (
-              <div
-                className="home-hero-visual"
-                onMouseEnter={() => setIsHeroPaused(true)}
-                onMouseLeave={() => setIsHeroPaused(false)}
-                onFocusCapture={() => setIsHeroPaused(true)}
-                onBlurCapture={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) {
-                    setIsHeroPaused(false);
-                  }
+          {/* Hạt cà phê thật (bean.png) bay quanh + parallax */}
+          <div className="hero-splash-beans" aria-hidden="true">
+            {COFFEE_BEANS.map((bean) => (
+              <span
+                key={bean.id}
+                className={`hero-coffee-bean hero-coffee-bean--${bean.id}${bean.mobileOnly ? " hero-coffee-bean--mobile-only" : ""}`}
+                style={{
+                  top: bean.top,
+                  left: bean.left,
+                  width: `${bean.size}px`,
+                  height: `${bean.size}px`,
+                  "--rot": `${bean.rot}deg`,
+                  "--depth": `${bean.depth}px`,
+                  "--delay": bean.delay,
                 }}
               >
-                <div className="home-hero-image-frame">
-                  <Link
-                    to={`/blog/${currentSlide.id}`}
-                    className="home-hero-image-link"
-                    aria-label={`Đọc bài viết: ${currentSlide.title}`}
-                    style={{ display: "block", width: "100%", height: "100%" }}
-                  >
-                    <img
-                      key={currentSlide.id}
-                      src={currentSlide.src}
-                      alt={currentSlide.title}
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                    />
-                  </Link>
-
-                  {heroSlides.length > 1 && (
-                    <>
-                      <button
-                        className="home-hero-carousel-arrow previous"
-                        type="button"
-                        aria-label="Xem ảnh trước"
-                        onClick={() => changeHeroSlide(-1)}
-                      >
-                        <ArrowLeft size={19} />
-                      </button>
-                      <button
-                        className="home-hero-carousel-arrow next"
-                        type="button"
-                        aria-label="Xem ảnh tiếp theo"
-                        onClick={() => changeHeroSlide(1)}
-                      >
-                        <ArrowRight size={19} />
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {heroSlides.length > 1 && (
-                  <div className="home-hero-carousel-dots" role="group" aria-label="Chọn ảnh trang chủ">
-                    {heroSlides.map((slide, index) => (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        className={`home-hero-carousel-dot ${safeIndex === index ? "active" : ""}`}
-                        aria-label={`Xem bài viết: ${slide.title}`}
-                        aria-current={safeIndex === index ? "true" : undefined}
-                        onClick={() => selectHeroSlide(index)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+                <img src={HERO_BEAN_IMAGE} alt="" loading="eager" decoding="async" />
+              </span>
+            ))}
           </div>
-        </RevealOnScroll>
+
+          <div className="hero-splash-drink-wrap">
+            <img
+              src={HERO_SPLASH_IMAGE}
+              alt="Ly thức uống tung tóe chao oi."
+              className="hero-splash-drink"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+
+          <ScallopOrderBadge featuredProduct={featuredProduct} onQuickAdd={onQuickAdd} />
+
+          <div className="hero-splash-caption-wrap">
+            <div className="hero-splash-caption">
+              <Link to="/menu" className="btn-primary">
+                Khám phá Thực đơn <ArrowUpRight size={17} />
+              </Link>
+              <div className="hero-splash-rating">
+                <span>★ 4.9</span>
+                <span>·</span>
+                <span>chao oi. Signature</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 2. Món Best Seller */}
       <section className="container home-section-pad">
-        <div className="home-section-header">
-          <div>
-            <span className="product-en">Được yêu thích nhất</span>
-            <h2>Signature tại chao oi.</h2>
+        <RevealOnScroll variant="heading">
+          <div className="home-section-header">
+            <div>
+              <span className="product-en">Được yêu thích nhất</span>
+              <h2>Signature tại chao oi.</h2>
+            </div>
+            <Link to="/menu" className="btn-outline home-section-cta">
+              Xem tất cả {products.length} món <ArrowRight size={15} style={{ display: "inline", verticalAlign: "-2px" }} />
+            </Link>
           </div>
-          <Link to="/menu" className="btn-outline home-section-cta">
-            Xem tất cả 44 món &rarr;
-          </Link>
-        </div>
+        </RevealOnScroll>
 
         <div className="product-grid">
           {bestSellers.map((item, index) => (
-            <RevealOnScroll key={item.id} delay={index * 70}>
+            <RevealOnScroll key={item.id} variant="card" delay={index * 85}>
               <ProductCard product={item} onQuickAdd={onQuickAdd} />
             </RevealOnScroll>
           ))}
@@ -206,7 +251,7 @@ export default function HomePage({ onQuickAdd }) {
 
       {/* 3. Banner Câu chuyện & Không gian */}
       <section className="container home-section-pad">
-        <RevealOnScroll>
+        <RevealOnScroll variant="media">
           <div className="home-story-banner">
             <img
               src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80"
@@ -239,60 +284,63 @@ export default function HomePage({ onQuickAdd }) {
 
       {/* 4. Lời yêu thương từ khách hàng */}
       <section className="home-reviews-section" aria-label="Cảm nhận của khách hàng">
-        <div className="home-reviews-heading container">
-          <div>
-            <span className="product-en">Lời thương gửi chao oi.</span>
-            <h2>Những khoảnh khắc cà phê đáng nhớ</h2>
+        <RevealOnScroll variant="heading">
+          <div className="home-reviews-heading container">
+            <div>
+              <span className="product-en">Lời thương gửi chao oi.</span>
+              <h2>Những khoảnh khắc cà phê đáng nhớ</h2>
+            </div>
           </div>
-        </div>
+        </RevealOnScroll>
 
-        <div className="review-marquee" role="region" aria-label="Đánh giá của khách hàng">
-          <div className="review-marquee-track">
-            {[...customerReviews, ...customerReviews].map((review, index) => (
-              <article className="review-card" key={`${review.author}-${index}`} aria-hidden={index >= customerReviews.length}>
-                <div className="review-stars" aria-label="5 trên 5 sao">
-                  {Array.from({ length: 5 }, (_, starIndex) => <Star key={starIndex} size={19} fill="currentColor" />)}
-                </div>
-                <blockquote>“{review.quote}”</blockquote>
-                <p className="review-author">— {review.author}</p>
-              </article>
-            ))}
+        <RevealOnScroll variant="fade-up" delay={60}>
+          <div className="review-marquee" role="region" aria-label="Đánh giá của khách hàng">
+            <div className="review-marquee-track">
+              {[...customerReviews, ...customerReviews].map((review, index) => (
+                <article className="review-card" key={`${review.author}-${index}`} aria-hidden={index >= customerReviews.length}>
+                  <div className="review-stars" aria-label="5 trên 5 sao">
+                    {Array.from({ length: 5 }, (_, starIndex) => <Star key={starIndex} size={19} fill="currentColor" />)}
+                  </div>
+                  <blockquote>“{review.quote}”</blockquote>
+                  <p className="review-author">— {review.author}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
 
       {/* 5. Góc Tin tức (Blog Preview) — chỉ dùng ảnh ngang (1) */}
       <section className="container home-section-pad">
-        <div className="home-section-header">
-          <div>
-            <span className="product-en">Chuyện nhà chao oi.</span>
-            <h2>Tin tức &amp; Workshop</h2>
+        <RevealOnScroll variant="heading">
+          <div className="home-section-header">
+            <div>
+              <span className="product-en">Chuyện nhà chao oi.</span>
+              <h2>Tin tức &amp; Workshop</h2>
+            </div>
+            <Link to="/blog" className="btn-outline home-section-cta">Đọc thêm bài viết</Link>
           </div>
-          <Link to="/blog" className="btn-outline home-section-cta">Đọc thêm bài viết</Link>
-        </div>
+        </RevealOnScroll>
 
         <div className="home-blog-grid">
-          {[...blogs]
-            .sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date))
-            .slice(0, 3)
-            .map((blog, index) => (
-              <RevealOnScroll key={blog.id} delay={index * 70}>
-                <Link to={`/blog/${blog.id}`} className="home-blog-card">
-                  <img
-                    src={encodeURI(toHorizontalBlogImage(blog))}
-                    alt={blog.title}
-                    className="home-blog-image"
-                  />
-                  <div className="home-blog-body">
-                    <span className="home-blog-meta">
-                      {blog.category} • {blog.date}
-                    </span>
-                    <h3>{blog.title}</h3>
-                    <p>{blog.summary}</p>
-                  </div>
-                </Link>
-              </RevealOnScroll>
-            ))}
+          {latestBlogs.map((blog, index) => (
+            <RevealOnScroll key={blog.id} variant="card" delay={index * 90}>
+              <Link to={`/blog/${blog.id}`} className="home-blog-card">
+                <img
+                  src={encodeURI(toHorizontalBlogImage(blog))}
+                  alt={blog.title}
+                  className="home-blog-image"
+                />
+                <div className="home-blog-body">
+                  <span className="home-blog-meta">
+                    {blog.category} • {blog.date}
+                  </span>
+                  <h3>{blog.title}</h3>
+                  <p>{blog.summary}</p>
+                </div>
+              </Link>
+            </RevealOnScroll>
+          ))}
         </div>
       </section>
     </div>

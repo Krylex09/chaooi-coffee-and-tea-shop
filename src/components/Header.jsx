@@ -97,7 +97,7 @@ export default function Header() {
       <nav className="navbar" aria-label="Điều hướng chính">
         <Link to="/" className="brand-logo" aria-label="chao oi.">
           <span className="chaooi-wordmark">
-            chao <strong className="chaooi-oi">oi.</strong>
+            chao<strong className="chaooi-oi">oi.</strong>
           </span>
         </Link>
 

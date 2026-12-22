@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Minus, Plus, Check } from "lucide-react";
 import { toppingsList } from "../data/products";
 import { useCart } from "../context/CartContext";
@@ -24,6 +24,30 @@ export default function ProductModal({ product, onClose }) {
   const [ice, setIce] = useState("100%");
   const [selectedToppings, setSelectedToppings] = useState([]);
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.classList.add("modal-open");
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.classList.remove("modal-open");
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+    };
+  }, [onClose]);
 
   const toggleTopping = (topping) => {
     setSelectedToppings((prev) =>
@@ -62,9 +86,14 @@ export default function ProductModal({ product, onClose }) {
   };
 
   return (
-    <div className="overlay-backdrop" onClick={onClose}>
+    <div
+      className="overlay-backdrop"
+      onClick={onClose}
+      onWheel={(e) => e.stopPropagation()}
+    >
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <button
+          type="button"
           onClick={onClose}
           style={{ position: "absolute", top: 20, right: 20, background: "var(--bg-sand)", width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}
         >
@@ -96,6 +125,7 @@ export default function ProductModal({ product, onClose }) {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
                   {product.matchaVariants.map((variant) => (
                     <button
+                      type="button"
                       key={variant.id}
                       className={`btn-outline order-option ${selectedMatchaId === variant.id ? "active" : ""}`}
                       onClick={() => setSelectedMatchaId(variant.id)}
@@ -113,6 +143,7 @@ export default function ProductModal({ product, onClose }) {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
                   {milkChoices.map((milk) => (
                     <button
+                      type="button"
                       key={milk.id}
                       className={`btn-outline order-option ${selectedMilkId === milk.id ? "active" : ""}`}
                       onClick={() => setSelectedMilkId(milk.id)}
@@ -129,6 +160,7 @@ export default function ProductModal({ product, onClose }) {
               <h4 style={{ fontSize: "0.9rem", marginBottom: 8 }}>Kích cỡ (Size)</h4>
               <div style={{ display: "flex", gap: 10 }}>
                 <button
+                  type="button"
                   className={`btn-outline order-option ${size === "M" ? "active" : ""}`}
                   onClick={() => setSize("M")}
                 >
@@ -136,6 +168,7 @@ export default function ProductModal({ product, onClose }) {
                 </button>
                 {hasSizeL && (
                   <button
+                    type="button"
                     className={`btn-outline order-option ${size === "L" ? "active" : ""}`}
                     onClick={() => setSize("L")}
                   >
@@ -151,6 +184,7 @@ export default function ProductModal({ product, onClose }) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {["0%", "30%", "50%", "70%", "100%"].map((lvl) => (
                   <button
+                    type="button"
                     key={lvl}
                     className={`btn-outline order-option ${sugar === lvl ? "active" : ""}`}
                     onClick={() => setSugar(lvl)}
@@ -167,6 +201,7 @@ export default function ProductModal({ product, onClose }) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {["Không đá", "Ít đá", "50%", "100%"].map((lvl) => (
                   <button
+                    type="button"
                     key={lvl}
                     className={`btn-outline order-option ${ice === lvl ? "active" : ""}`}
                     onClick={() => setIce(lvl)}
@@ -188,6 +223,7 @@ export default function ProductModal({ product, onClose }) {
                   const isChecked = selectedToppings.some((t) => t.id === tp.id);
                   return (
                     <button
+                      type="button"
                       key={tp.id}
                       onClick={() => toggleTopping(tp)}
                       className={`topping-option ${isChecked ? "selected" : ""}`}
@@ -211,12 +247,12 @@ export default function ProductModal({ product, onClose }) {
         {/* Thanh chọn số lượng & Nút thêm vào giỏ */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, paddingTop: 16, borderTop: "1px solid var(--border-light)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, background: "var(--bg-sand)", padding: "8px 14px", borderRadius: 999 }}>
-            <button onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus size={16} /></button>
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus size={16} /></button>
             <span style={{ fontWeight: 700, minWidth: 20, textAlign: "center" }}>{quantity}</span>
-            <button onClick={() => setQuantity((q) => q + 1)}><Plus size={16} /></button>
+            <button type="button" onClick={() => setQuantity((q) => q + 1)}><Plus size={16} /></button>
           </div>
 
-          <button className="btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={handleConfirm}>
+          <button type="button" className="btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={handleConfirm}>
             Thêm vào giỏ • {totalPrice.toLocaleString("vi-VN")}đ
           </button>
         </div>

@@ -1,0 +1,85 @@
+.not-found-page {
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(40px, 8vw, 96px) 24px;
+  background-color: #f9efe0;
+  background-image: none;
+  text-align: center;
+}
+
+.not-found-page::before,
+.not-found-page::after,
+.not-found-inner::before,
+.not-found-inner::after {
+  content: none;
+  display: none;
+}
+
+.not-found-inner {
+  max-width: 920px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.not-found-code {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: clamp(6.5rem, 16vw, 13.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #664334;
+  user-select: none;
+}
+
+.not-found-heading {
+  margin-top: clamp(8px, 1.8vw, 18px);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.6rem, 7.6vw, 6.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #7c2d0c;
+}
+
+.not-found-desc {
+  margin-top: clamp(18px, 2.8vw, 28px);
+  max-width: 560px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+  line-height: 1.65;
+  color: #b85d3b;
+  font-weight: 500;
+}
+
+.not-found-cta {
+  margin-top: clamp(24px, 3.6vw, 38px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 38px;
+  border-radius: 999px;
+  background-color: #ff7f42;
+  color: #fffaf1;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(255, 127, 66, 0.24);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.not-found-cta:hover {
+  background-color: var(--accent-hover, #dd6330);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(221, 99, 48, 0.3);
+}
+
+.not-found-cta:active {
+  transform: scale(0.97);
+}

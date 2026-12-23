@@ -2956,3 +2956,293 @@ html {
     align-self: flex-start;
   }
 }
+
+/* Trang thanh toán đơn hàng (CheckoutPage) */
+.checkout-page {
+  padding-top: 44px;
+  padding-bottom: 48px;
+}
+
+.checkout-title {
+  font-size: clamp(2.1rem, 5vw, 2.8rem);
+  margin-bottom: 28px;
+}
+
+.checkout-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.checkout-form > *,
+.checkout-card {
+  min-width: 0;
+}
+
+.checkout-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px;
+  border: 1px solid var(--border-light);
+}
+
+.checkout-delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.checkout-delivery-btn {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-dark);
+  min-width: 0;
+}
+
+.checkout-delivery-btn svg {
+  flex-shrink: 0;
+}
+
+.checkout-delivery-btn.is-active {
+  border: 2px solid var(--text-dark);
+  background: var(--bg-sand);
+}
+
+.checkout-payment-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  cursor: pointer;
+}
+
+.checkout-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.checkout-success-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .checkout-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .checkout-page {
+    padding-top: 24px;
+    padding-bottom: 112px;
+  }
+
+  .checkout-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .checkout-delivery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-delivery-btn {
+    padding: 14px;
+    justify-content: flex-start;
+  }
+
+  .checkout-success-actions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* Trang tài khoản (AccountPage) */
+.account-page {
+  padding-top: 36px;
+  padding-bottom: 112px;
+}
+
+.account-profile-card,
+.account-section-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 24px;
+  border: 1px solid var(--border-light);
+  min-width: 0;
+}
+
+.account-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.account-bottom-grid > * {
+  min-width: 0;
+}
+
+.account-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.account-section-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.35rem;
+  min-width: 0;
+}
+
+.account-order-card {
+  background: var(--bg-cream);
+  border-radius: 18px;
+  padding: 16px;
+  border: 1px solid var(--border-light);
+  min-width: 0;
+}
+
+.account-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.account-order-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.account-order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .account-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .account-page {
+    padding-top: 20px;
+    padding-bottom: 112px;
+  }
+
+  .account-profile-card,
+  .account-section-card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .account-section-header {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .account-section-header a,
+  .account-section-header button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .account-order-top {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .account-order-meta {
+    text-align: left;
+  }
+}
+
+/* Trang đổi thưởng (RewardsPage) */
+.rewards-hero-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+
+.rewards-hero-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rewards-points-box {
+  flex: 0 0 auto;
+  min-width: 210px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  background: rgba(255, 250, 241, 0.1);
+  border: 1px solid rgba(255, 250, 241, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.rewards-points-value {
+  font-size: clamp(2.4rem, 6vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #E6B88A;
+}
+
+@media (max-width: 768px) {
+  .rewards-hero-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 22px 18px !important;
+    border-radius: 24px !important;
+  }
+
+  .rewards-hero-info h1,
+  .rewards-hero-info h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .rewards-points-box {
+    width: 100%;
+    min-width: 0;
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+}

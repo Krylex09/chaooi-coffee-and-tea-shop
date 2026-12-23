@@ -25,7 +25,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem("chaooi_current_user", JSON.stringify(currentUser));
-      // Cập nhật lại thông tin user này trong mảng users tổng
       setUsers((prev) =>
         prev.map((u) => (u.email === currentUser.email ? currentUser : u))
       );
@@ -45,9 +44,10 @@ export function AuthProvider({ children }) {
       email,
       phone,
       password,
-      points: 10, // Tặng 10 điểm chào mừng thành viên mới
-      vouchers: [], // Ví voucher đã đổi
-      orders: [] // Lịch sử đơn hàng
+      points: 10,
+      vouchers: [],
+      orders: [],
+      savedAddresses: []
     };
     setUsers((prev) => [...prev, newUser]);
     setCurrentUser(newUser);
@@ -81,7 +81,6 @@ export function AuthProvider({ children }) {
       return { success: false, message: "Bạn chưa đủ điểm để đổi quà này!" };
     }
 
-    // Tạo mã voucher ngẫu nhiên
     const randomNum = Math.floor(100 + Math.random() * 900);
     const newVoucher = {
       code: `${reward.codePrefix}-${randomNum}`,
@@ -103,7 +102,7 @@ export function AuthProvider({ children }) {
     };
   };
 
-  // 5. Lưu đơn hàng sau khi thanh toán & Cộng điểm thưởng (5.000đ = 1 điểm)
+  // 5. Lưu đơn hàng sau khi thanh toán, cộng điểm thưởng (5.000đ = 1 điểm) & lưu lịch sử địa chỉ
   const placeOrder = (orderData, usedVoucherCode = null) => {
     const earnedPoints = Math.floor(orderData.finalTotal / 5000);
     const newOrder = {
@@ -114,15 +113,31 @@ export function AuthProvider({ children }) {
     };
 
     if (currentUser) {
-      setCurrentUser((prev) => ({
-        ...prev,
-        points: prev.points + earnedPoints,
-        // Đánh dấu voucher đã sử dụng (nếu có dùng)
-        vouchers: prev.vouchers.map((v) =>
-          v.code === usedVoucherCode ? { ...v, isUsed: true } : v
-        ),
-        orders: [newOrder, ...prev.orders]
-      }));
+      const rawAddress = (orderData.address || "").trim();
+      const shouldSaveAddress =
+        orderData.deliveryMethod === "ship" && rawAddress.length > 0;
+
+      setCurrentUser((prev) => {
+        const existingAddresses = prev.savedAddresses || [];
+        const nextAddresses = shouldSaveAddress
+          ? [
+              rawAddress,
+              ...existingAddresses.filter(
+                (item) => item.toLowerCase() !== rawAddress.toLowerCase()
+              )
+            ].slice(0, 5)
+          : existingAddresses;
+
+        return {
+          ...prev,
+          points: prev.points + earnedPoints,
+          vouchers: prev.vouchers.map((v) =>
+            v.code === usedVoucherCode ? { ...v, isUsed: true } : v
+          ),
+          orders: [newOrder, ...prev.orders],
+          savedAddresses: nextAddresses
+        };
+      });
     }
 
     return newOrder;

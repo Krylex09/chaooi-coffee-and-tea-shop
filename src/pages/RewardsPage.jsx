@@ -16,7 +16,7 @@ export default function RewardsPage() {
     },
     {
       question: "Cách tích điểm như thế nào?",
-      answer: "Với mỗi 5.000đ chi tiêu trên hóa đơn sau ưu đãi, bạn tích lũy được 1 điểm thưởng. Điểm sẽ được cộng sau khi hoàn tất đơn hàng."
+      answer: "Với mỗi 5.000đ chi tiêu trên hóa đơn sau ưu đãi, bạn tích lũy được ngay 1 điểm thưởng. Điểm sẽ được cộng sau khi hoàn tất đơn hàng."
     },
     {
       question: "Điểm thưởng có thời hạn không?",
@@ -59,61 +59,57 @@ export default function RewardsPage() {
 
       {/* Thẻ trạng thái thành viên */}
       <RevealOnScroll>
-      <div
-        style={{
-          background: "linear-gradient(135deg, #241B15 0%, #3E2F25 100%)",
-          color: "#fff",
-          borderRadius: 28,
-          padding: "36px 40px",
-          marginBottom: 44,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 24
-        }}
-      >
-        {currentUser ? (
-          <>
-            <div style={{ flex: 1, minWidth: 260 }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.12)", padding: "5px 14px", borderRadius: 999, fontSize: "0.82rem", color: "#E6B88A" }}>
-                <Sparkles size={14} /> {tierInfo.name}
-              </span>
-              <h2 style={{ fontSize: "2.3rem", marginTop: 10 }}>Xin chào, {currentUser.name}</h2>
-              <p style={{ color: "#C8BEB5", fontSize: "0.9rem", marginTop: 4 }}>{tierInfo.next}</p>
+        <div
+          className="rewards-hero-card"
+          style={{
+            background: "linear-gradient(135deg, #241B15 0%, #3E2F25 100%)",
+            color: "#fff",
+            borderRadius: 28,
+            padding: "36px 40px",
+            marginBottom: 44
+          }}
+        >
+          {currentUser ? (
+            <>
+              <div className="rewards-hero-info">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.12)", padding: "5px 14px", borderRadius: 999, fontSize: "0.82rem", color: "#E6B88A" }}>
+                  <Sparkles size={14} /> {tierInfo.name}
+                </span>
+                <h2 style={{ fontSize: "2.3rem", marginTop: 10 }}>Xin chào, {currentUser.name}</h2>
+                <p style={{ color: "#C8BEB5", fontSize: "0.9rem", marginTop: 4 }}>{tierInfo.next}</p>
 
-              {/* Thanh tiến trình hạng thẻ */}
-              <div style={{ background: "rgba(255,255,255,0.15)", height: 8, borderRadius: 999, marginTop: 16, maxWidth: 380, overflow: "hidden" }}>
-                <div style={{ background: "#B87D4B", width: `${Math.min(100, tierInfo.progress)}%`, height: "100%", borderRadius: 999 }} />
+                {/* Thanh tiến trình hạng thẻ */}
+                <div style={{ background: "rgba(255,255,255,0.15)", height: 8, borderRadius: 999, marginTop: 16, maxWidth: 380, overflow: "hidden" }}>
+                  <div style={{ background: "#B87D4B", width: `${Math.min(100, tierInfo.progress)}%`, height: "100%", borderRadius: 999 }} />
+                </div>
               </div>
-            </div>
 
-            <div style={{ background: "rgba(255,255,255,0.08)", padding: "20px 32px", borderRadius: 20, textAlign: "center" }}>
-              <span style={{ fontSize: "0.85rem", color: "#C8BEB5" }}>Điểm khả dụng</span>
-              <div style={{ fontSize: "2.8rem", fontWeight: 700, color: "#E6B88A", lineHeight: 1.1 }}>
-                {currentUser.points}
+              <div className="rewards-points-box">
+                <span style={{ fontSize: "0.85rem", color: "#C8BEB5" }}>Điểm khả dụng</span>
+                <div className="rewards-points-value">
+                  {currentUser.points}
+                </div>
+                <span style={{ fontSize: "0.8rem", color: "#C8BEB5" }}>điểm thưởng</span>
               </div>
-              <span style={{ fontSize: "0.8rem", color: "#C8BEB5" }}>điểm thưởng</span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <h2 style={{ fontSize: "2.2rem", marginBottom: 6 }}>Bạn chưa đăng nhập tài khoản thành viên</h2>
-              <p style={{ color: "#C8BEB5", fontSize: "0.94rem" }}>
-                Đăng ký ngay hôm nay để nhận miễn phí 10 điểm khởi đầu và bắt đầu đổi quà!
-              </p>
-            </div>
-            <button
-              className="btn-primary"
-              style={{ background: "#B87D4B" }}
-              onClick={() => setIsAuthModalOpen(true)}
-            >
-              <Award size={18} /> Đăng nhập / Đăng ký ngay
-            </button>
-          </>
-        )}
-      </div>
+            </>
+          ) : (
+            <>
+              <div className="rewards-hero-info">
+                <h2 style={{ fontSize: "2.2rem", marginBottom: 6 }}>Bạn chưa đăng nhập tài khoản thành viên</h2>
+                <p style={{ color: "#C8BEB5", fontSize: "0.94rem" }}>
+                  Đăng ký ngay hôm nay để nhận miễn phí 10 điểm khởi đầu và bắt đầu đổi quà!
+                </p>
+              </div>
+              <button
+                className="btn-primary"
+                style={{ background: "#B87D4B" }}
+                onClick={() => setIsAuthModalOpen(true)}
+              >
+                <Award size={18} /> Đăng nhập / Đăng ký ngay
+              </button>
+            </>
+          )}
+        </div>
       </RevealOnScroll>
 
       {/* Thông báo khi bấm đổi quà */}
@@ -140,35 +136,35 @@ export default function RewardsPage() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24 }}>
         {rewardsList.map((rw, index) => (
           <RevealOnScroll key={rw.id} delay={(index % 4) * 70}>
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 24,
-              overflow: "hidden",
-              border: "1px solid var(--border-light)",
-              display: "flex",
-              flexDirection: "column"
-            }}
-          >
-            <img src={rw.image} alt={rw.title} style={{ width: "100%", height: 180, objectFit: "cover" }} />
-            <div style={{ padding: 24, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <div>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--accent)", fontWeight: 700, fontSize: "0.85rem" }}>
-                  <Gift size={15} /> {rw.pointsCost} điểm
-                </span>
-                <h3 style={{ fontSize: "1.45rem", margin: "6px 0 8px" }}>{rw.title}</h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: 20 }}>{rw.description}</p>
-              </div>
+            <div
+              style={{
+                background: "#fff",
+                borderRadius: 24,
+                overflow: "hidden",
+                border: "1px solid var(--border-light)",
+                display: "flex",
+                flexDirection: "column"
+              }}
+            >
+              <img src={rw.image} alt={rw.title} style={{ width: "100%", height: 180, objectFit: "cover" }} />
+              <div style={{ padding: 24, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                <div>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--accent)", fontWeight: 700, fontSize: "0.85rem" }}>
+                    <Gift size={15} /> {rw.pointsCost} điểm
+                  </span>
+                  <h3 style={{ fontSize: "1.45rem", margin: "6px 0 8px" }}>{rw.title}</h3>
+                  <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: 20 }}>{rw.description}</p>
+                </div>
 
-              <button
-                className="btn-primary"
-                style={{ width: "100%", justifyContent: "center" }}
-                onClick={() => handleRedeem(rw)}
-              >
-                Đổi {rw.pointsCost} điểm lấy mã
-              </button>
+                <button
+                  className="btn-primary"
+                  style={{ width: "100%", justifyContent: "center" }}
+                  onClick={() => handleRedeem(rw)}
+                >
+                  Đổi {rw.pointsCost} điểm lấy mã
+                </button>
+              </div>
             </div>
-          </div>
           </RevealOnScroll>
         ))}
       </div>

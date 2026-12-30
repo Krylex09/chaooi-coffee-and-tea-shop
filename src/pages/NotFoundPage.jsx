@@ -1,4 +1,4 @@
-import './NotFound.css';
+import '../styles/pages/not-found.css';
 
 export default function NotFoundPage({ onGoHome }) {
   return (

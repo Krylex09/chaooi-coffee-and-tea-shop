@@ -1,0 +1,182 @@
+/* ================= HEADER & NAVBAR ================= */
+.navbar-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0;
+  background: rgba(251, 243, 229, 0.96);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.navbar {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  background: transparent;
+  padding: 10px clamp(14px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: none;
+}
+
+.brand-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: -0.03em;
+}
+
+.brand-logo > span:not(.chaooi-wordmark) {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bg-sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dark);
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--text-dark);
+  color: #FFFFFF;
+}
+
+.badge-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-menu-trigger,
+.mobile-nav-dropdown {
+  display: none;
+}
+
+.nav-menu-trigger {
+  color: var(--text-dark);
+}
+
+.nav-menu-trigger:hover,
+.nav-menu-trigger.is-open {
+  background: var(--text-dark);
+  color: #fffaf1;
+}
+
+.hamburger-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 17px;
+}
+
+.hamburger-lines span {
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: currentColor;
+  transition: background-color 0.2s ease;
+}
+
+/* ================= FOOTER ================= */
+.footer {
+  background: var(--text-dark);
+  color: #EFE8DF;
+  padding: 64px 0 32px;
+  margin-top: 80px;
+  border-radius: 32px 32px 0 0;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ================= WORDMARK CHAO OI. ================= */
+.navbar-wrapper .brand-logo .chaooi-wordmark,
+.navbar-wrapper .brand-logo .chaooi-oi {
+  color: #9e0b22;
+}
+
+.chaooi-wordmark {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 2.15rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  display: inline-flex;
+  align-items: baseline;
+  user-select: none;
+  font-synthesis-weight: none;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.chaooi-wordmark .chaooi-oi {
+  font-weight: 900;
+  font-style: normal;
+  margin-left: 0.14em;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke: 0.55px currentColor;
+}
+
+@media (max-width: 768px) {
+  .chaooi-wordmark {
+    font-size: 1.75rem;
+    -webkit-text-stroke: 0.25px currentColor;
+  }
+
+  .chaooi-wordmark .chaooi-oi {
+    -webkit-text-stroke: 0.45px currentColor;
+  }
+}

@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: "/menu", label: "Thực đơn" },
   { to: "/stores", label: "Cửa hàng" },
   { to: "/rewards", label: "Đổi thưởng" },
+  { to: "/track-order", label: "Tra cứu đơn" },
   { to: "/blog", label: "Tin tức" }
 ];
 

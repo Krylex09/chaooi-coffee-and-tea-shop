@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Routes, Route, useLocation, useNavigationType, useNavigate } from "react-router-dom";
 import Lenis from "lenis";
 import LatteCravingWidget from "./components/LatteCravingWidget";
-import { products } from "./data/products";
+import { useMenu } from "./context/MenuContext";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -19,9 +19,12 @@ import BlogPage from "./pages/BlogPage";
 import BlogDetailPage from "./pages/BlogDetailPage";
 import AccountPage from "./pages/AccountPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import TrackOrderPage from "./pages/TrackOrderPage";
+import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
+  const { products } = useMenu();
   const [selectedProductModal, setSelectedProductModal] = useState(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -74,7 +77,7 @@ export default function App() {
   }, [pathname, navigationType]);
 
   const shouldAnimateRoute = !(navigationType === "POP" && pathname === "/menu");
-  const hideWidgetOnRoutes = pathname === "/checkout";
+  const hideWidgetOnRoutes = pathname === "/checkout" || pathname === "/admin";
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -95,6 +98,8 @@ export default function App() {
             <Route path="/blog/:id" element={<BlogDetailPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage onGoHome={() => navigate("/")} />} />
           </Routes>
         </div>
@@ -105,7 +110,7 @@ export default function App() {
       {/* AI Mascot góc web + Vòng quay chọn món */}
       {!hideWidgetOnRoutes && (
         <LatteCravingWidget
-          items={products}
+          items={products.filter((p) => p.isAvailable !== false)}
           onSelectProduct={(item) => setSelectedProductModal(item)}
           onModalToggle={(open) => {
             if (!lenisRef.current) return;

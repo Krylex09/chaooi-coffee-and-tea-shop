@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { X, Minus, Plus, Check } from "lucide-react";
-import { toppingsList } from "../data/products";
+import { useMenu } from "../context/MenuContext";
 import { useCart } from "../context/CartContext";
-
-const milkChoices = [
-  { id: "oatside", name: "Sữa Oatside", surcharge: 0 },
-  { id: "fresh", name: "Sữa Tươi", surcharge: 0 },
-  { id: "meiji", name: "Sữa Meiji", surcharge: 5000 },
-  { id: "bear", name: "Sữa Gấu", surcharge: 5000 }
-];
+import {
+  MILK_CHOICES,
+  SUGAR_OPTIONS,
+  ICE_OPTIONS,
+  formatVND,
+  toggleToppingItem,
+  calculateDrinkUnitPrice
+} from "../utils/pricing";
 
 export default function ProductModal({ product, onClose }) {
+  const { toppings: toppingsList } = useMenu();
   const { addToCart } = useCart();
 
   // Nếu là bánh (isDrink === false) thì ẩn tùy chọn đồ uống
@@ -49,22 +51,18 @@ export default function ProductModal({ product, onClose }) {
     };
   }, [onClose]);
 
-  const toggleTopping = (topping) => {
-    setSelectedToppings((prev) =>
-      prev.some((t) => t.id === topping.id)
-        ? prev.filter((t) => t.id !== topping.id)
-        : [...prev, topping]
-    );
-  };
-
-  // Tính đơn giá dựa trên Size + Topping
   const selectedMatcha = product.matchaVariants?.find((variant) => variant.id === selectedMatchaId);
-  const selectedMilk = product.milkOptions ? milkChoices.find((milk) => milk.id === selectedMilkId) : null;
-  const basePrice = selectedMatcha
-    ? (size === "L" ? selectedMatcha.priceL : selectedMatcha.priceM)
-    : (size === "L" && hasSizeL ? product.priceL : product.priceM);
-  const toppingTotal = selectedToppings.reduce((sum, t) => sum + t.price, 0);
-  const unitPrice = basePrice + toppingTotal + (selectedMilk?.surcharge ?? 0);
+  const selectedMilk = product.milkOptions
+    ? MILK_CHOICES.find((milk) => milk.id === selectedMilkId)
+    : null;
+
+  const unitPrice = calculateDrinkUnitPrice({
+    product,
+    size,
+    selectedMatcha,
+    selectedMilk,
+    selectedToppings
+  });
   const totalPrice = unitPrice * quantity;
 
   const handleConfirm = () => {
@@ -141,14 +139,14 @@ export default function ProductModal({ product, onClose }) {
               <div style={{ marginBottom: 18 }}>
                 <h4 style={{ fontSize: "0.9rem", marginBottom: 8 }}>Chọn loại sữa</h4>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-                  {milkChoices.map((milk) => (
+                  {MILK_CHOICES.map((milk) => (
                     <button
                       type="button"
                       key={milk.id}
                       className={`btn-outline order-option ${selectedMilkId === milk.id ? "active" : ""}`}
                       onClick={() => setSelectedMilkId(milk.id)}
                     >
-                      {milk.name}{milk.surcharge > 0 ? ` • +${milk.surcharge.toLocaleString("vi-VN")}đ` : " • Miễn phí"}
+                      {milk.name}{milk.surcharge > 0 ? ` • +${formatVND(milk.surcharge)}` : " • Miễn phí"}
                     </button>
                   ))}
                 </div>
@@ -164,7 +162,7 @@ export default function ProductModal({ product, onClose }) {
                   className={`btn-outline order-option ${size === "M" ? "active" : ""}`}
                   onClick={() => setSize("M")}
                 >
-                  Size M • {(selectedMatcha?.priceM ?? product.priceM).toLocaleString("vi-VN")}đ
+                  Size M • {formatVND(selectedMatcha?.priceM ?? product.priceM)}
                 </button>
                 {hasSizeL && (
                   <button
@@ -172,7 +170,7 @@ export default function ProductModal({ product, onClose }) {
                     className={`btn-outline order-option ${size === "L" ? "active" : ""}`}
                     onClick={() => setSize("L")}
                   >
-                    Size L • {(selectedMatcha?.priceL ?? product.priceL).toLocaleString("vi-VN")}đ
+                    Size L • {formatVND(selectedMatcha?.priceL ?? product.priceL)}
                   </button>
                 )}
               </div>
@@ -182,7 +180,7 @@ export default function ProductModal({ product, onClose }) {
             <div style={{ marginBottom: 18 }}>
               <h4 style={{ fontSize: "0.9rem", marginBottom: 8 }}>Mức đường</h4>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["0%", "30%", "50%", "70%", "100%"].map((lvl) => (
+                {SUGAR_OPTIONS.map((lvl) => (
                   <button
                     type="button"
                     key={lvl}
@@ -199,7 +197,7 @@ export default function ProductModal({ product, onClose }) {
             <div style={{ marginBottom: 18 }}>
               <h4 style={{ fontSize: "0.9rem", marginBottom: 8 }}>Mức đá</h4>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["Không đá", "Ít đá", "50%", "100%"].map((lvl) => (
+                {ICE_OPTIONS.map((lvl) => (
                   <button
                     type="button"
                     key={lvl}
@@ -225,7 +223,7 @@ export default function ProductModal({ product, onClose }) {
                     <button
                       type="button"
                       key={tp.id}
-                      onClick={() => toggleTopping(tp)}
+                      onClick={() => setSelectedToppings((prev) => toggleToppingItem(prev, tp))}
                       className={`topping-option ${isChecked ? "selected" : ""}`}
                       aria-pressed={isChecked}
                     >
@@ -253,7 +251,7 @@ export default function ProductModal({ product, onClose }) {
           </div>
 
           <button type="button" className="btn-primary" style={{ flex: 1, justifyContent: "center" }} onClick={handleConfirm}>
-            Thêm vào giỏ • {totalPrice.toLocaleString("vi-VN")}đ
+            Thêm vào giỏ • {formatVND(totalPrice)}
           </button>
         </div>
       </div>

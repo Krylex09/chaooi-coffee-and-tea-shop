@@ -1,0 +1,116 @@
+/* ================= TRANG THANH TOÁN (CHECKOUT) ================= */
+.checkout-page {
+  padding-top: 44px;
+  padding-bottom: 48px;
+}
+
+.checkout-title {
+  font-size: clamp(2.1rem, 5vw, 2.8rem);
+  margin-bottom: 28px;
+}
+
+.checkout-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.checkout-form > *,
+.checkout-card {
+  min-width: 0;
+}
+
+.checkout-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px;
+  border: 1px solid var(--border-light);
+}
+
+.checkout-delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.checkout-delivery-btn {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-dark);
+  min-width: 0;
+}
+
+.checkout-delivery-btn svg {
+  flex-shrink: 0;
+}
+
+.checkout-delivery-btn.is-active {
+  border: 2px solid var(--text-dark);
+  background: var(--bg-sand);
+}
+
+.checkout-payment-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  cursor: pointer;
+}
+
+.checkout-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.checkout-success-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .checkout-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .checkout-page {
+    padding-top: 24px;
+    padding-bottom: 112px;
+  }
+
+  .checkout-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .checkout-delivery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-delivery-btn {
+    padding: 14px;
+    justify-content: flex-start;
+  }
+
+  .checkout-success-actions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

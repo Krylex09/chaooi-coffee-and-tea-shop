@@ -1,21 +1,20 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus, Check } from "lucide-react";
-import { products, toppingsList } from "../data/products";
+import { useMenu } from "../context/MenuContext";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 import RevealOnScroll from "../components/RevealOnScroll";
+import {
+  MILK_CHOICES,
+  SUGAR_OPTIONS,
+  ICE_OPTIONS,
+  formatVND,
+  toggleToppingItem,
+  calculateDrinkUnitPrice
+} from "../utils/pricing";
 
-const ICE_OPTIONS = ["Đá riêng", "Không đá", "Ít đá", "Đá bình thường"];
-
-const milkChoices = [
-  { id: "oatside", name: "Sữa Oatside", surcharge: 0 },
-  { id: "fresh", name: "Sữa Tươi", surcharge: 0 },
-  { id: "meiji", name: "Sữa Meiji", surcharge: 5000 },
-  { id: "bear", name: "Sữa Gấu", surcharge: 5000 }
-];
-
-const POSTER_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+const POSTER_EXTENSIONS = ["png", "jpg"];
 
 function findPosterInFolder(folder, productId) {
   return new Promise((resolve) => {
@@ -38,6 +37,7 @@ function findPosterInFolder(folder, productId) {
 }
 
 export default function ProductDetailPage({ onQuickAdd }) {
+  const { products, toppings: toppingsList } = useMenu();
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
@@ -50,7 +50,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
   const [selectedMatchaId, setSelectedMatchaId] = useState(product?.matchaVariants?.[0]?.id ?? "");
   const [selectedMilkId, setSelectedMilkId] = useState("oatside");
   const [sugar, setSugar] = useState("100%");
-  const [ice, setIce] = useState("Đá bình thường");
+  const [ice, setIce] = useState("100%");
   const [selectedToppings, setSelectedToppings] = useState([]);
   const [quantity, setQuantity] = useState(1);
 
@@ -85,7 +85,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
     setSelectedMilkId("oatside");
     setSize("M");
     setSugar("100%");
-    setIce("Đá bình thường");
+    setIce("100%");
     setSelectedToppings([]);
     setQuantity(1);
 
@@ -105,6 +105,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
     );
   }
 
+  const isUnavailable = product.isAvailable === false;
   const isDrink = product.isDrink !== false;
   const hasSizeL = product.priceL !== null && product.priceL !== undefined;
   const displayImages = galleryImages.length > 0 ? galleryImages : [product.image];
@@ -118,21 +119,18 @@ export default function ProductDetailPage({ onQuickAdd }) {
     setActiveImageIndex((prev) => (prev + 1) % displayImages.length);
   };
 
-  const toggleTopping = (topping) => {
-    setSelectedToppings((prev) =>
-      prev.some((t) => t.id === topping.id)
-        ? prev.filter((t) => t.id !== topping.id)
-        : [...prev, topping]
-    );
-  };
-
   const selectedMatcha = product.matchaVariants?.find((variant) => variant.id === selectedMatchaId);
-  const selectedMilk = product.milkOptions ? milkChoices.find((milk) => milk.id === selectedMilkId) : null;
-  const basePrice = selectedMatcha
-    ? (size === "L" ? selectedMatcha.priceL : selectedMatcha.priceM)
-    : (size === "L" && hasSizeL ? product.priceL : product.priceM);
-  const toppingTotal = selectedToppings.reduce((sum, t) => sum + t.price, 0);
-  const unitPrice = basePrice + toppingTotal + (selectedMilk?.surcharge ?? 0);
+  const selectedMilk = product.milkOptions
+    ? MILK_CHOICES.find((milk) => milk.id === selectedMilkId)
+    : null;
+
+  const unitPrice = calculateDrinkUnitPrice({
+    product,
+    size,
+    selectedMatcha,
+    selectedMilk,
+    selectedToppings
+  });
   const totalPrice = unitPrice * quantity;
 
   // Gợi ý 4 món cùng danh mục
@@ -141,6 +139,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
     .slice(0, 4);
 
   const handleAdd = () => {
+    if (isUnavailable) return;
     addToCart({
       id: product.id,
       name: product.name,
@@ -274,14 +273,14 @@ export default function ProductDetailPage({ onQuickAdd }) {
                   <div style={{ marginBottom: 20 }}>
                     <h4 style={{ fontSize: "0.92rem", marginBottom: 8 }}>Chọn loại sữa</h4>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-                      {milkChoices.map((milk) => (
+                      {MILK_CHOICES.map((milk) => (
                         <button
                           key={milk.id}
                           type="button"
                           className={`btn-outline order-option ${selectedMilkId === milk.id ? "active" : ""}`}
                           onClick={() => setSelectedMilkId(milk.id)}
                         >
-                          {milk.name}{milk.surcharge > 0 ? ` • +${milk.surcharge.toLocaleString("vi-VN")}đ` : " • Miễn phí"}
+                          {milk.name}{milk.surcharge > 0 ? ` • +${formatVND(milk.surcharge)}` : " • Miễn phí"}
                         </button>
                       ))}
                     </div>
@@ -296,7 +295,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
                       className={`btn-outline order-option ${size === "M" ? "active" : ""}`}
                       onClick={() => setSize("M")}
                     >
-                      Size M • {(selectedMatcha?.priceM ?? product.priceM).toLocaleString("vi-VN")}đ
+                      Size M • {formatVND(selectedMatcha?.priceM ?? product.priceM)}
                     </button>
                     {hasSizeL && (
                       <button
@@ -304,7 +303,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
                         className={`btn-outline order-option ${size === "L" ? "active" : ""}`}
                         onClick={() => setSize("L")}
                       >
-                        Size L • {(selectedMatcha?.priceL ?? product.priceL).toLocaleString("vi-VN")}đ
+                        Size L • {formatVND(selectedMatcha?.priceL ?? product.priceL)}
                       </button>
                     )}
                   </div>
@@ -314,7 +313,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
                   <div>
                     <h4 style={{ fontSize: "0.92rem", marginBottom: 8 }}>Mức đường</h4>
                     <div className="order-options-chips">
-                      {["0%", "50%", "70%", "100%"].map((lvl) => (
+                      {SUGAR_OPTIONS.map((lvl) => (
                         <button
                           key={lvl}
                           type="button"
@@ -356,7 +355,7 @@ export default function ProductDetailPage({ onQuickAdd }) {
                         <button
                           key={tp.id}
                           type="button"
-                          onClick={() => toggleTopping(tp)}
+                          onClick={() => setSelectedToppings((prev) => toggleToppingItem(prev, tp))}
                           className={`topping-option ${isChecked ? "selected" : ""}`}
                           aria-pressed={isChecked}
                         >
@@ -378,13 +377,13 @@ export default function ProductDetailPage({ onQuickAdd }) {
             {/* Nút đặt hàng */}
             <div className="product-detail-actions">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, background: "var(--bg-sand)", padding: "10px 16px", borderRadius: 999 }}>
-                <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus size={16} /></button>
+                <button type="button" disabled={isUnavailable} onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus size={16} /></button>
                 <span style={{ fontWeight: 700 }}>{quantity}</span>
-                <button type="button" onClick={() => setQuantity((q) => q + 1)}><Plus size={16} /></button>
+                <button type="button" disabled={isUnavailable} onClick={() => setQuantity((q) => q + 1)}><Plus size={16} /></button>
               </div>
 
-              <button type="button" className="btn-primary" onClick={handleAdd}>
-                Thêm vào giỏ hàng • {totalPrice.toLocaleString("vi-VN")}đ
+              <button type="button" className="btn-primary" disabled={isUnavailable} onClick={handleAdd}>
+                {isUnavailable ? "Món hiện tạm hết hàng" : `Thêm vào giỏ hàng • ${formatVND(totalPrice)}`}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { formatVND } from "../utils/pricing";
 
 export default function CartDrawer() {
   const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, subtotal } = useCart();
@@ -45,45 +46,48 @@ export default function CartDrawer() {
               </button>
             </div>
           ) : (
-            cart.map((item) => (
-              <div
-                key={item.cartItemId}
-                style={{ background: "#fff", padding: 14, borderRadius: 16, display: "flex", gap: 12, border: "1px solid var(--border-light)" }}
-              >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover" }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <h4 style={{ fontSize: "0.95rem" }}>{item.name}</h4>
-                    <button onClick={() => removeFromCart(item.cartItemId)} style={{ color: "#B85C5C" }}>
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
+            cart.map((item) => {
+              const lineTotal = (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0);
+              return (
+                <div
+                  key={item.cartItemId}
+                  style={{ background: "#fff", padding: 14, borderRadius: 16, display: "flex", gap: 12, border: "1px solid var(--border-light)" }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover" }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between" }}>
+                      <h4 style={{ fontSize: "0.95rem" }}>{item.name}</h4>
+                      <button onClick={() => removeFromCart(item.cartItemId)} style={{ color: "#B85C5C" }}>
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
 
-                  {item.isDrink && (
-                    <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>
-                      {item.matchaType && `${item.matchaType} • `}{item.milkType && `${item.milkType} • `}Size {item.size} • {item.sugar} đường • {item.ice} đá
-                      {item.toppings?.length > 0 && ` • +${item.toppings.map((t) => t.name).join(", ")}`}
-                    </p>
-                  )}
+                    {item.isDrink && (
+                      <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>
+                        {item.matchaType && `${item.matchaType} • `}{item.milkType && `${item.milkType} • `}Size {item.size} • {item.sugar} đường • {item.ice} đá
+                        {item.toppings?.length > 0 && ` • +${item.toppings.map((t) => t.name || t).join(", ")}`}
+                      </p>
+                    )}
 
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
-                    <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--accent)" }}>
-                      {(item.unitPrice * item.quantity).toLocaleString("vi-VN")}đ
-                    </span>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+                      <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--accent)" }}>
+                        {formatVND(lineTotal)}
+                      </span>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--bg-sand)", padding: "4px 10px", borderRadius: 999 }}>
-                      <button onClick={() => updateQuantity(item.cartItemId, -1)}><Minus size={13} /></button>
-                      <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.cartItemId, 1)}><Plus size={13} /></button>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--bg-sand)", padding: "4px 10px", borderRadius: 999 }}>
+                        <button onClick={() => updateQuantity(item.cartItemId, -1)}><Minus size={13} /></button>
+                        <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.cartItemId, 1)}><Plus size={13} /></button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -93,7 +97,7 @@ export default function CartDrawer() {
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
               <span style={{ color: "var(--text-muted)" }}>Tạm tính</span>
               <span style={{ fontSize: "1.2rem", fontWeight: 700 }}>
-                {subtotal.toLocaleString("vi-VN")}đ
+                {formatVND(subtotal)}
               </span>
             </div>
             <button className="btn-primary" style={{ width: "100%", justifyContent: "center" }} onClick={handleCheckout}>

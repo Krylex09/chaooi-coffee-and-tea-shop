@@ -28,6 +28,7 @@ export default function Footer() {
             <h4 style={{ color: "#FFFFFF", marginBottom: "14px" }}>Chính sách</h4>
             <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.9rem", color: "#B8AFA6" }}>
               <li><Link to="/checkout">Giao hàng tận nơi</Link></li>
+              <li><Link to="/track-order">Tra cứu đơn hàng</Link></li>
               <li><Link to="/rewards">Tích điểm thành viên</Link></li>
               <li><Link to="/account">Điều khoản dịch vụ</Link></li>
             </ul>

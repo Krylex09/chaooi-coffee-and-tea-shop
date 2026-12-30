@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, MapPin, Coffee, Star } from "lucide-react";
-import { products } from "../data/products";
+import { ArrowRight, ArrowUpRight, MapPin, Coffee, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { useMenu } from "../context/MenuContext";
 import { blogs } from "../data/blogs";
 import ProductCard from "../components/ProductCard";
 import RevealOnScroll from "../components/RevealOnScroll";
@@ -85,11 +85,23 @@ function ScallopOrderBadge({ featuredProduct, onQuickAdd }) {
 }
 
 export default function HomePage({ onQuickAdd }) {
-  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 4);
+  const { products } = useMenu();
+  const bestSellers = products.filter((p) => p.isBestSeller && p.isAvailable !== false);
   const featuredProduct =
-    products.find((p) => p.id === "cf-06") || bestSellers[0] || products[0];
+    products.find((p) => p.id === "cf-06" && p.isAvailable !== false) ||
+    bestSellers[0] ||
+    products.find((p) => p.isAvailable !== false) ||
+    products[0];
 
   const heroRef = useRef(null);
+  const signatureTrackRef = useRef(null);
+
+  const scrollSignature = (direction) => {
+    const track = signatureTrackRef.current;
+    if (!track) return;
+    const step = Math.max(260, track.clientWidth * 0.78);
+    track.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const el = heroRef.current;
@@ -240,12 +252,37 @@ export default function HomePage({ onQuickAdd }) {
           </div>
         </RevealOnScroll>
 
-        <div className="product-grid">
-          {bestSellers.map((item, index) => (
-            <RevealOnScroll key={item.id} variant="card" delay={index * 85}>
-              <ProductCard product={item} onQuickAdd={onQuickAdd} />
-            </RevealOnScroll>
-          ))}
+        <div className="signature-slider-wrap">
+          <button
+            type="button"
+            className="signature-nav-btn prev"
+            aria-label="Xem món Signature trước"
+            onClick={() => scrollSignature(-1)}
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div className="signature-track" ref={signatureTrackRef}>
+            {bestSellers.map((item, index) => (
+              <RevealOnScroll
+                key={item.id}
+                variant="card"
+                delay={Math.min(index, 5) * 70}
+                className="signature-slide"
+              >
+                <ProductCard product={item} onQuickAdd={onQuickAdd} />
+              </RevealOnScroll>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="signature-nav-btn next"
+            aria-label="Xem món Signature tiếp theo"
+            onClick={() => scrollSignature(1)}
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </section>
 

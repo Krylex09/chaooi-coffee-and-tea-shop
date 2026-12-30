@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Award, Gift, CheckCircle2, Sparkles, CircleHelp, ChevronDown } from "lucide-react";
-import { rewardsList } from "../data/rewards";
+import { rewardsList as fallbackRewards } from "../data/rewards";
+import { rewardsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import RevealOnScroll from "../components/RevealOnScroll";
 
@@ -8,6 +9,21 @@ export default function RewardsPage() {
   const { currentUser, setIsAuthModalOpen, redeemReward } = useAuth();
   const [feedback, setFeedback] = useState(null);
   const [openFaq, setOpenFaq] = useState(null);
+  const [redeemingId, setRedeemingId] = useState(null);
+  const [rewards, setRewards] = useState(fallbackRewards);
+
+  useEffect(() => {
+    rewardsApi
+      .list()
+      .then((res) => {
+        if (Array.isArray(res.rewards) && res.rewards.length > 0) {
+          setRewards(res.rewards);
+        }
+      })
+      .catch(() => {
+        // Giữ fallback nếu server chưa sẵn sàng
+      });
+  }, []);
 
   const faqItems = [
     {
@@ -24,7 +40,7 @@ export default function RewardsPage() {
     },
     {
       question: "Tôi có thể đổi điểm thành gì?",
-      answer: `Bạn có thể đổi điểm lấy các ưu đãi đang có: ${rewardsList.map((reward) => `${reward.title} (${reward.pointsCost} điểm)`).join(", ")}. Danh mục quà tặng có thể được cập nhật theo từng thời điểm.`
+      answer: `Bạn có thể đổi điểm lấy các ưu đãi đang có: ${rewards.map((reward) => `${reward.title} (${reward.pointsCost} điểm)`).join(", ")}. Danh mục quà tặng có thể được cập nhật theo từng thời điểm.`
     },
     {
       question: "Làm sao để lên hạng thành viên?",
@@ -32,10 +48,15 @@ export default function RewardsPage() {
     }
   ];
 
-  const handleRedeem = (reward) => {
-    const res = redeemReward(reward);
-    setFeedback({ type: res.success ? "success" : "error", text: res.message });
-    setTimeout(() => setFeedback(null), 4000);
+  const handleRedeem = async (reward) => {
+    setRedeemingId(reward.id);
+    try {
+      const res = await redeemReward(reward);
+      setFeedback({ type: res.success ? "success" : "error", text: res.message });
+      setTimeout(() => setFeedback(null), 4000);
+    } finally {
+      setRedeemingId(null);
+    }
   };
 
   // Xác định hạng thẻ dựa trên điểm hiện tại
@@ -101,6 +122,7 @@ export default function RewardsPage() {
                 </p>
               </div>
               <button
+                type="button"
                 className="btn-primary"
                 style={{ background: "#B87D4B" }}
                 onClick={() => setIsAuthModalOpen(true)}
@@ -133,40 +155,45 @@ export default function RewardsPage() {
 
       {/* Danh sách quà đổi điểm */}
       <h2 style={{ fontSize: "2.2rem", marginBottom: 24 }}>Danh mục ưu đãi đổi điểm</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24 }}>
-        {rewardsList.map((rw, index) => (
-          <RevealOnScroll key={rw.id} delay={(index % 4) * 70}>
-            <div
-              style={{
-                background: "#fff",
-                borderRadius: 24,
-                overflow: "hidden",
-                border: "1px solid var(--border-light)",
-                display: "flex",
-                flexDirection: "column"
-              }}
-            >
-              <img src={rw.image} alt={rw.title} style={{ width: "100%", height: 180, objectFit: "cover" }} />
-              <div style={{ padding: 24, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <div>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--accent)", fontWeight: 700, fontSize: "0.85rem" }}>
-                    <Gift size={15} /> {rw.pointsCost} điểm
-                  </span>
-                  <h3 style={{ fontSize: "1.45rem", margin: "6px 0 8px" }}>{rw.title}</h3>
-                  <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: 20 }}>{rw.description}</p>
-                </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap: 24 }}>
+        {rewards.map((rw, index) => {
+          const isLoading = redeemingId === rw.id;
+          return (
+            <RevealOnScroll key={rw.id} delay={(index % 4) * 70}>
+              <div
+                style={{
+                  background: "#fff",
+                  borderRadius: 24,
+                  overflow: "hidden",
+                  border: "1px solid var(--border-light)",
+                  display: "flex",
+                  flexDirection: "column"
+                }}
+              >
+                <img src={rw.image} alt={rw.title} style={{ width: "100%", height: 180, objectFit: "cover" }} />
+                <div style={{ padding: 24, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <div>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--accent)", fontWeight: 700, fontSize: "0.85rem" }}>
+                      <Gift size={15} /> {rw.pointsCost} điểm
+                    </span>
+                    <h3 style={{ fontSize: "1.45rem", margin: "6px 0 8px" }}>{rw.title}</h3>
+                    <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: 20 }}>{rw.description}</p>
+                  </div>
 
-                <button
-                  className="btn-primary"
-                  style={{ width: "100%", justifyContent: "center" }}
-                  onClick={() => handleRedeem(rw)}
-                >
-                  Đổi {rw.pointsCost} điểm lấy mã
-                </button>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={isLoading || redeemingId !== null}
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => handleRedeem(rw)}
+                  >
+                    {isLoading ? "Đang đổi mã..." : `Đổi ${rw.pointsCost} điểm lấy mã`}
+                  </button>
+                </div>
               </div>
-            </div>
-          </RevealOnScroll>
-        ))}
+            </RevealOnScroll>
+          );
+        })}
       </div>
 
       <RevealOnScroll>

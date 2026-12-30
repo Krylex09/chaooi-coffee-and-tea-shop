@@ -11,23 +11,29 @@ export default function AuthModal() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isAuthModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setIsSubmitting(true);
 
-    if (isRegisterMode) {
-      if (!name || !email || !phone || !password) {
-        setError("Vui lòng điền đầy đủ thông tin!");
-        return;
+    try {
+      if (isRegisterMode) {
+        if (!name.trim() || !email.trim() || !phone.trim() || !password) {
+          setError("Vui lòng điền đầy đủ thông tin!");
+          return;
+        }
+        const res = await register(name, email, phone, password);
+        if (!res.success) setError(res.message);
+      } else {
+        const res = await login(email, password);
+        if (!res.success) setError(res.message);
       }
-      const res = register(name, email, phone, password);
-      if (!res.success) setError(res.message);
-    } else {
-      const res = login(email, password);
-      if (!res.success) setError(res.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -45,6 +51,7 @@ export default function AuthModal() {
     <div className="overlay-backdrop" onClick={() => setIsAuthModalOpen(false)}>
       <div className="modal-box" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
         <button
+          type="button"
           onClick={() => setIsAuthModalOpen(false)}
           style={{ position: "absolute", top: 20, right: 20, background: "var(--bg-sand)", width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}
         >
@@ -101,8 +108,17 @@ export default function AuthModal() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button type="submit" className="btn-primary" style={{ width: "100%", justifyContent: "center", marginTop: 6 }}>
-            {isRegisterMode ? "Đăng ký & Nhận 10 điểm" : "Đăng nhập"}
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={isSubmitting}
+            style={{ width: "100%", justifyContent: "center", marginTop: 6 }}
+          >
+            {isSubmitting
+              ? "Đang xử lý..."
+              : isRegisterMode
+                ? "Đăng ký & Nhận 10 điểm"
+                : "Đăng nhập"}
           </button>
         </form>
 

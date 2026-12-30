@@ -1,44 +1,79 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { useToast } from "./ToastContext";
 
 const CartContext = createContext();
 
+function normalizeCartItem(item) {
+  const rawPrice = item?.unitPrice ?? item?.priceM ?? 0;
+  return {
+    ...item,
+    unitPrice: Number(rawPrice) || 0,
+    quantity: Math.max(1, Number(item?.quantity) || 1),
+    toppings: Array.isArray(item?.toppings) ? item.toppings : []
+  };
+}
+
 export function CartProvider({ children }) {
+  const toast = useToast();
+
   // Lấy giỏ hàng đã lưu từ localStorage (nếu có) để F5 không bị mất món
   const [cart, setCart] = useState(() => {
-    const saved = localStorage.getItem("chaooi_cart");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("chaooi_cart");
+      const parsed = saved ? JSON.parse(saved) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(normalizeCartItem);
+    } catch {
+      return [];
+    }
   });
 
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [appliedVoucher, setAppliedVoucher] = useState(null);
 
   // Tự động lưu giỏ hàng vào localStorage mỗi khi có thay đổi
   useEffect(() => {
-    localStorage.setItem("chaooi_cart", JSON.stringify(cart));
+    try {
+      localStorage.setItem("chaooi_cart", JSON.stringify(cart));
+    } catch {
+      // Bỏ qua lỗi ghi storage (ví dụ chế độ riêng tư hoặc đầy bộ nhớ)
+    }
   }, [cart]);
 
   // Hàm thêm món vào giỏ (Tách riêng từng ly nếu khác Size, Đường, Đá, Topping)
   const addToCart = (item) => {
-    // Tạo mã định danh duy nhất cho cấu hình ly nước này
-    const toppingIds = item.toppings
-      ? item.toppings.map((t) => t.id).sort().join("-")
+    const safeUnitPrice = Number(item.unitPrice ?? item.priceM) || 0;
+    const safeQuantity = Math.max(1, Number(item.quantity) || 1);
+    const toppingIds = Array.isArray(item.toppings)
+      ? item.toppings.map((t) => t.id || t.name || t).sort().join("-")
       : "";
     const cartItemId = `${item.id}_${item.matchaType || ""}_${item.milkType || ""}_${item.size || "M"}_${item.sugar || ""}_${item.ice || ""}_${toppingIds}`;
 
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((i) => i.cartItemId === cartItemId);
       if (existingIndex > -1) {
-        // Nếu giống hệt tùy chọn thì tăng số lượng
-        const updated = [...prevCart];
-        updated[existingIndex].quantity += item.quantity;
-        return updated;
-      } else {
-        // Nếu khác tùy chọn thì thêm dòng mới
-        return [...prevCart, { ...item, cartItemId }];
+        return prevCart.map((existingItem, index) =>
+          index === existingIndex
+            ? {
+                ...existingItem,
+                unitPrice: safeUnitPrice,
+                quantity: (Number(existingItem.quantity) || 0) + safeQuantity
+              }
+            : existingItem
+        );
       }
+      return [
+        ...prevCart,
+        {
+          ...item,
+          unitPrice: safeUnitPrice,
+          quantity: safeQuantity,
+          cartItemId
+        }
+      ];
     });
 
-    setIsCartOpen(true); // Tự động mở ngăn kéo giỏ hàng cho khách thấy
+    setIsCartOpen(true);
+    toast?.success(`Đã thêm ${safeQuantity}x ${item.name} vào giỏ!`);
   };
 
   // Tăng / giảm số lượng món
@@ -47,10 +82,10 @@ export function CartProvider({ children }) {
       prevCart
         .map((item) =>
           item.cartItemId === cartItemId
-            ? { ...item, quantity: item.quantity + delta }
+            ? { ...item, quantity: (Number(item.quantity) || 0) + delta }
             : item
         )
-        .filter((item) => item.quantity > 0) // Nếu về 0 thì tự xóa khỏi giỏ
+        .filter((item) => item.quantity > 0)
     );
   };
 
@@ -62,14 +97,16 @@ export function CartProvider({ children }) {
   // Xóa sạch giỏ hàng sau khi đặt đơn thành công
   const clearCart = () => {
     setCart([]);
-    setAppliedVoucher(null);
   };
 
   // Tính tổng số lượng ly/bánh trong giỏ (hiện trên icon Header)
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalItems = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
   // Tính tạm tính (chưa trừ mã giảm giá & phí ship)
-  const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const subtotal = cart.reduce(
+    (sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0),
+    0
+  );
 
   return (
     <CartContext.Provider
@@ -82,9 +119,7 @@ export function CartProvider({ children }) {
         removeFromCart,
         clearCart,
         totalItems,
-        subtotal,
-        appliedVoucher,
-        setAppliedVoucher
+        subtotal
       }}
     >
       {children}

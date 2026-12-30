@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useNavigationType } from "react-router-dom";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
-import { products, categories } from "../data/products";
+import { useMenu } from "../context/MenuContext";
 import ProductCard from "../components/ProductCard";
 import RevealOnScroll from "../components/RevealOnScroll";
 
@@ -61,6 +61,7 @@ function jumpToYInstant(y) {
 }
 
 export default function MenuPage({ onQuickAdd }) {
+  const { products, categories } = useMenu();
   const navigationType = useNavigationType();
   const initialSavedRef = useRef(
     navigationType === "POP" ? readSavedMenuState() : null
@@ -91,18 +92,20 @@ export default function MenuPage({ onQuickAdd }) {
     }
   }, [navigationType]);
 
-  // Lọc món theo danh mục và từ khóa tìm kiếm
+  // Lọc món theo danh mục và từ khóa tìm kiếm, đẩy món tạm hết xuống cuối
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return products.filter((item) => {
-      const matchCategory = selectedCategory === ALL_CATEGORY || item.category === selectedCategory;
-      const matchSearch =
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.enName.toLowerCase().includes(q);
-      return matchCategory && matchSearch;
-    });
-  }, [selectedCategory, searchQuery]);
+    return products
+      .filter((item) => {
+        const matchCategory = selectedCategory === ALL_CATEGORY || item.category === selectedCategory;
+        const matchSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.enName.toLowerCase().includes(q);
+        return matchCategory && matchSearch;
+      })
+      .sort((a, b) => Number(b.isAvailable !== false) - Number(a.isAvailable !== false));
+  }, [products, selectedCategory, searchQuery]);
 
   const isAllCategory = selectedCategory === ALL_CATEGORY;
   const totalPages = isAllCategory ? Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE)) : 1;

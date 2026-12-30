@@ -3,6 +3,25 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+  align-items: stretch;
+}
+
+.product-grid > * {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.product-grid .product-card {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .product-card {
@@ -24,6 +43,7 @@
   box-shadow: 0 14px 26px rgba(96, 42, 18, 0.18);
 }
 
+/* Đẩy hình món (và phần tên bên dưới) xích xuống để không chạm sao 4.9 ★ & nhãn Best Seller */
 .product-img-wrap {
   position: relative;
   width: 100%;
@@ -32,8 +52,12 @@
   border-radius: 0;
   overflow: hidden;
   background: transparent;
-  margin-bottom: clamp(8px, 1vw, 16px);
-  display: block;
+  margin-top: clamp(18px, 2.2vw, 28px);
+  margin-bottom: clamp(8px, 1vw, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .product-img-wrap img {
@@ -88,30 +112,31 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-}
-
-.product-en {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.product-title {
-  font-size: clamp(1.25rem, 2.05vw, 2.35rem);
-  line-height: 0.98;
-  min-height: 1.05em;
-  margin: 2px 0 clamp(10px, 1.5vw, 22px);
-  color: var(--text-dark);
-  text-transform: uppercase;
-  text-align: center;
-  transition: color 0.25s ease;
 }
 
 .product-title-link {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 2px;
+}
+
+.product-title {
+  font-size: clamp(1.25rem, 2.05vw, 2.35rem);
+  line-height: 1.08;
+  min-height: 2.16em; /* Giữ khung cố định 2 dòng cho tên món 1 dòng lẫn 2 dòng */
+  margin: 2px 0 clamp(10px, 1.4vw, 18px);
+  color: var(--text-dark);
+  text-transform: uppercase;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.25s ease;
 }
 
 .product-card:hover .product-title {
@@ -120,10 +145,20 @@
 
 .product-bottom {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
+  width: 100%;
   margin-top: auto;
+  padding-top: 6px;
+}
+
+.product-prices {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2.4em; /* Giữ đều chiều cao giữa món 1 giá (Bánh ngọt) và món 2 giá */
+  line-height: 1.2;
 }
 
 .product-price {
@@ -131,12 +166,6 @@
   font-weight: 800;
   font-size: clamp(1.15rem, 2vw, 1.8rem);
   color: var(--text-dark);
-}
-
-.product-prices {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
 }
 
 .product-price-large {

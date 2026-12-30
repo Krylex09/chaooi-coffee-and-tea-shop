@@ -1,79 +1,60 @@
 import { Link } from "react-router-dom";
 import { Plus, Star } from "lucide-react";
-import { useCart } from "../context/CartContext";
-import RevealOnScroll from "./RevealOnScroll";
 
-export default function ProductCard({ product, index = 0 }) {
-  const { addToCart } = useCart();
-  const isAvailable = product.isAvailable !== false;
-  const isPriority = index < 4;
-
-  const handleQuickAdd = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!isAvailable) return;
-
-    addToCart(product, {
-      size: product.isDrink ? "M" : "Standard",
-      sugar: "100%",
-      ice: "100%",
-      toppings: [],
-      quantity: 1
-    });
-  };
+export default function ProductCard({ product, onQuickAdd }) {
+  const formatPrice = (price) => Number(price || 0).toLocaleString("vi-VN") + "đ";
+  const isUnavailable = product.isAvailable === false;
+  const ratings = [4.8, 4.9, 5.0];
+  const ratingIndex =
+    [...product.id].reduce((sum, character) => sum + character.charCodeAt(0), 0) % ratings.length;
+  const rating = ratings[ratingIndex].toFixed(1);
 
   return (
-    <RevealOnScroll delay={(index % 4) * 50}>
-      <article className={`product-card ${!isAvailable ? "is-sold-out" : ""}`}>
-        <div className="product-rating">
-          <Star size={13} fill="#F59E0B" color="#F59E0B" />
-          <span>{product.rating || "4.9"}</span>
-        </div>
+    <div className="product-card">
+      <Link to={`/product/${product.id}`} className="product-img-wrap">
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          decoding="async"
+        />
+      </Link>
 
-        {product.isBestSeller && isAvailable && (
-          <span className="tag-bestseller" style={{ zIndex: 2 }}>
-            Best Seller
-          </span>
-        )}
+      {product.isBestSeller && !isUnavailable && (
+        <span className="tag-bestseller" style={{ zIndex: 2 }}>
+          Best Seller
+        </span>
+      )}
 
-        <Link to={`/product/${product.id}`} className="product-img-wrap">
-          <img
-            src={product.image}
-            alt={product.name}
-            loading={isPriority ? "eager" : "lazy"}
-            decoding="async"
-            fetchPriority={isPriority ? "high" : "auto"}
-            className="product-img"
-          />
-          {!isAvailable && (
-            <span className="sold-out-badge">Tạm hết hàng</span>
-          )}
+      <span className="product-rating" aria-label={`Đánh giá ${rating} trên 5`}>
+        {rating} <Star size={13} fill="currentColor" />
+      </span>
+
+      <div className="product-info">
+        <Link to={`/product/${product.id}`} className="product-title-link">
+          <h3 className="product-title">{product.name}</h3>
         </Link>
 
-        <div className="product-body">
-          <Link to={`/product/${product.id}`} className="product-name">
-            {product.name}
-          </Link>
-          <p className="product-en">{product.enName}</p>
-
-          <div className="product-footer">
-            <span className="product-price">
-              {Number(product.priceM || 0).toLocaleString("vi-VN")}đ
-            </span>
-
-            <button
-              type="button"
-              className="add-btn"
-              onClick={handleQuickAdd}
-              disabled={!isAvailable}
-              aria-label={isAvailable ? `Thêm ${product.name} vào giỏ` : `${product.name} tạm hết hàng`}
-              title={isAvailable ? "Thêm nhanh vào giỏ" : "Tạm hết hàng"}
-            >
-              <Plus size={18} strokeWidth={2.5} />
-            </button>
+        <div className="product-bottom">
+          <div className="product-prices">
+            <span className="product-price">{formatPrice(product.priceM)}</span>
+            {product.priceL && (
+              <span className="product-price-large">/ {formatPrice(product.priceL)}</span>
+            )}
           </div>
+
+          <button
+            type="button"
+            className="btn-quick-add"
+            disabled={isUnavailable}
+            title="Chọn tùy chỉnh & thêm món vào giỏ"
+            onClick={() => onQuickAdd(product)}
+          >
+            <span>{isUnavailable ? "Tạm hết" : "Thêm món"}</span>
+            {!isUnavailable && <Plus size={16} strokeWidth={3} />}
+          </button>
         </div>
-      </article>
-    </RevealOnScroll>
+      </div>
+    </div>
   );
 }

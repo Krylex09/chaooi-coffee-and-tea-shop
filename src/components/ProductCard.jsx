@@ -6,6 +6,7 @@ import RevealOnScroll from "./RevealOnScroll";
 export default function ProductCard({ product, index = 0 }) {
   const { addToCart } = useCart();
   const isAvailable = product.isAvailable !== false;
+  const isPriority = index < 4;
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
@@ -22,7 +23,7 @@ export default function ProductCard({ product, index = 0 }) {
   };
 
   return (
-    <RevealOnScroll delay={(index % 4) * 70}>
+    <RevealOnScroll delay={(index % 4) * 50}>
       <article className={`product-card ${!isAvailable ? "is-sold-out" : ""}`}>
         <div className="product-rating">
           <Star size={13} fill="#F59E0B" color="#F59E0B" />
@@ -39,7 +40,9 @@ export default function ProductCard({ product, index = 0 }) {
           <img
             src={product.image}
             alt={product.name}
-            loading="lazy"
+            loading={isPriority ? "eager" : "lazy"}
+            decoding="async"
+            fetchPriority={isPriority ? "high" : "auto"}
             className="product-img"
           />
           {!isAvailable && (

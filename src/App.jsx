@@ -77,11 +77,12 @@ export default function App() {
   }, [pathname, navigationType]);
 
   const shouldAnimateRoute = !(navigationType === "POP" && pathname === "/menu");
-  const hideWidgetOnRoutes = pathname === "/checkout" || pathname === "/admin";
+  const isAdminRoute = pathname.startsWith("/admin");
+  const hideWidgetOnRoutes = pathname === "/checkout" || isAdminRoute;
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Header />
+      {!isAdminRoute && <Header />}
 
       <main style={{ flex: 1 }}>
         <div
@@ -105,7 +106,7 @@ export default function App() {
         </div>
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
 
       {/* AI Mascot góc web + Vòng quay chọn món */}
       {!hideWidgetOnRoutes && (
@@ -127,7 +128,7 @@ export default function App() {
           onClose={() => setSelectedProductModal(null)}
         />
       )}
-      <CartDrawer />
+      {!isAdminRoute && <CartDrawer />}
       <AuthModal />
     </div>
   );
